@@ -1,8 +1,11 @@
 # CancerSignComp — Durum Notu
 
-**Tarih:** 12 Eylül 2026
-**Makale:** CancerSignComp_SoftwareX_v11.docx
-**Durum:** Analiz bitti, metin bitti. Kalan tek engel: depo + Zenodo.
+**Tarih:** 11 Eylül 2026
+**Makale:** CancerSignComp_SoftwareX_v13.docx
+**Durum:** Gönderime hazır. Analiz, metin, şekil, ek tablolar ve arşiv tamam.
+
+**Arşiv:** GitHub v0.2.1 (commit 7c572db)
+Version DOI: 10.5281/zenodo.22709442 · Concept DOI: 10.5281/zenodo.22681928
 
 ---
 
@@ -36,11 +39,11 @@ source("dev/load_tcga_luad.R"); source("dev/load_GSE72094.R"); source("dev/run_l
 source("dev/fig1b.R"); source("dev/supplementary.R")
 ```
 
-Bu dizi 12 Eylül'de sıfır bellekle baştan koşuldu, hatasız.
+Bu dizi 11 Eylül'de sıfır bellekle baştan koşuldu, hatasız.
 
 `dev/` içindekiler: dokuz veri/koşum dosyası, `fig1b.R`, `supplementary.R`,
 `tara_luad_geo.R` (dış kohort seçimini belgeler), `arsivle.R`, `kaydet.R`.
-Eski betikler `dev/archive/` altına taşındı (13 dosya, silinmedi).
+Eski betikler ve çıktılar `dev/archive/` altına taşındı (40 dosya, silinmedi).
 
 ---
 
@@ -128,27 +131,37 @@ Al-Dherasi çok değişkenli evre HR 1.326, p=0.192. Üç makale, kendi verileri
 
 ## 7. Çıktılar
 
-- `CancerSignComp_SoftwareX_v11.docx` — makale
+- `CancerSignComp_SoftwareX_v13.docx` — makale
 - `fig1b.png` / `fig1b.pdf` — Şekil 1B
 - `CancerSignComp_Supplementary.xlsx` — 6 sayfa (3 sonuç + 3 kapsama tablosu)
 - `results_{coad,paad,luad}_v10.RData`, `kapsama_{coad,paad,luad}.RData`
+
+Gönderim paketi: `CancerSignComp_SoftwareX_v13.docx` + `fig1b.pdf` + `CancerSignComp_Supplementary.xlsx`
 
 ---
 
 ## 8. Açık işler
 
-1. **GitHub + Zenodo.** `dev/` yerel. Metin betiklerin depoda olduğunu söylüyor,
-   DOI hâlâ v0.1.0'ı gösteriyor. Push → v0.2.0 etiketi → yeni DOI'yi Tablo 1 (C1, C3)
-   ve Data availability'ye işle. **Gönderim bunu bekliyor.**
-2. **Xie'nin +0.0167'si için güven aralığı.** Sıfırı içeriyorsa metinde
+Gönderimi engelleyen bir iş kalmadı.
+
+1. **Xie'nin +0.0167'si için güven aralığı.** Sıfırı içeriyorsa metinde
    "istatistiksel olarak ayırt edilemez" denebilir. `compare_to_staging()` CI döndürüyor.
-3. **İkinci paket kopyası:** `C:/Users/berna/CancerSignComp`. Proje klasöründen ayrı;
+   İsteğe bağlı; metni sağlamlaştırır.
+2. **İkinci paket kopyası:** `C:/Users/berna/CancerSignComp`. Proje klasöründen ayrı;
    ne olduğu netleşmeli, eski sürümse sessizce yanlış fonksiyon yükleyebilir.
-4. **`kaydet.R` ve `arsivle.R`** gönderim öncesi depodan çıkarılabilir (çalışma araçları).
+3. **`kaydet.R` ve `arsivle.R`** depoda duruyor (çalışma araçları). Zararsız, istenirse çıkarılır.
+
+### Tamamlananlar (11 Eyl)
+- GitHub push + v0.2.0 ve v0.2.1 release'leri, Zenodo arşivi
+- Depo temizliği: kök klasör ve `dev/` sadeleşti; kökte yalnızca paket dosyaları
+  ve gönderim çıktıları kaldı, `inst/extdata` takipten çıkarıldı
+- Kaynakça: Chen ve Liang künyeleri PDF ile doğrulandı, metinde doğrulanmamış künye kalmadı
+- Şekil 1B yeniden çizildi (kohort başına TNM noktası)
+- Ek tablolar üretildi (6 sayfa)
 
 ---
 
-## 9. 11–12 Eylül'de yakalanan hatalar
+## 9. Bu turda yakalanan hatalar
 
 Kod dosyaya taşındıkça üçü de görünür oldu:
 
