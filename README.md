@@ -1,0 +1,124 @@
+# CancerSignComp
+
+An R package for benchmarking published cancer prognostic gene signatures
+against TNM/AJCC clinical staging.
+
+## Purpose
+
+Prognostic gene expression signatures are rarely compared against the clinical
+standard they are intended to improve upon. Existing tools provide concordance
+estimation, enrichment-based scoring, or signature-quality diagnostics, but none
+implements clinical staging as an explicit comparator.
+
+CancerSignComp scores a published signature in a patient cohort, computes
+Harrell's concordance index for both the signature and TNM staging in that same
+cohort, and reports the difference (delta-C) with Noether's z-test. Because the
+staging C-index is reported alongside every delta-C, the user can see whether the
+comparison is interpretable before interpreting it.
+
+## Installation
+
+```r
+# install.packages("devtools")
+devtools::install_github("bernahukkamli/CancerSignComp")
+```
+
+Dependencies: `survival`, `survcomp`, `GSVA`.
+
+## Quick start
+
+```r
+library(CancerSignComp)
+
+# 1. Define a published signature with its Cox coefficients
+sig <- load_signature(
+  genes       = c("TIMP1", "SLC4A4", "NMUR1", "TACR3"),
+  name        = "Liang_2021",
+  cancer_type = "COAD",
+  weights     = c(TIMP1 = 0.498, SLC4A4 = -0.188,
+                  NMUR1 = 0.350, TACR3 = 1.339),
+  source      = "J Inflamm Res 2021;14:3809-3821"
+)
+
+# 2. Score patients (methods: weighted_sum, weighted_mean, ssgsea, gsva)
+scored <- score_signature(sig, expr_matrix,
+                          method = "weighted_sum", cutoff = "median")
+
+# 3. Benchmark against TNM staging
+cmp <- compare_to_staging(
+  scored     = scored,
+  surv_time  = clin$os_time,
+  surv_event = clin$os_event,
+  stage      = clin$stage_num
+)
+
+# 4. Validate in an independent cohort
+val <- validate_external(
+  signature   = sig,
+  expr_matrix = external_expr,
+  surv_time   = external_clin$os_time,
+  surv_event  = external_clin$os_event,
+  stage       = external_clin$stage_num,
+  cohort_name = "GSE17536"
+)
+```
+
+`compare_to_staging()` returns the signature C-index, the staging C-index with
+its confidence interval and log-rank p-value, and delta-C. Reporting delta-C
+without the staging C-index that generated it is not recommended: where the stage
+distribution is unbalanced, staging approaches C = 0.5 and delta-C becomes an
+artifact of the degraded comparator rather than a property of the signature.
+
+## Main functions
+
+| Function | Purpose |
+|---|---|
+| `load_signature()` | Define a signature: genes, coefficients, citation |
+| `score_signature()` | Patient-level risk scores, four scoring algorithms |
+| `compare_to_staging()` | C-index of signature vs TNM staging, delta-C, z-test |
+| `validate_external()` | Apply a signature to an independent cohort |
+
+## Reproducing the published benchmark
+
+The accompanying SoftwareX paper benchmarks nine published signatures across
+three cancer types, each in one TCGA discovery cohort and one independent GEO
+cohort. All scripts are in `dev/`:
+
+```r
+source("dev/load_tcga_coad.R"); source("dev/load_GSE17536.R"); source("dev/run_coad.R")
+source("dev/load_tcga_paad.R"); source("dev/load_GSE62452.R"); source("dev/run_paad.R")
+source("dev/load_tcga_luad.R"); source("dev/load_GSE72094.R"); source("dev/run_luad.R")
+source("dev/fig1b.R"); source("dev/supplementary.R")
+```
+
+Signature definitions and published coefficients are in `R/03_signatures.R`.
+`dev/tara_luad_geo.R` documents the external-cohort selection.
+Earlier exploratory scripts are kept in `dev/archive/`.
+
+Two rules are applied identically across all three cancer types: a
+signature-cohort pair is reported only when at least 80% of the signature genes
+are present in the expression matrix, and duplicate samples from the same patient
+are removed from TCGA cohorts. All expression matrices are placed on a common
+log2 scale and all risk scores are dichotomised at the cohort median.
+
+## Data sources
+
+- TCGA expression and clinical data: Genomic Data Commons
+  (https://portal.gdc.cancer.gov)
+- Validation cohorts: GEO accessions GSE17536, GSE62452, GSE72094
+
+Raw data files are not distributed with the package; the scripts in `dev/`
+download and prepare them.
+
+## Citation
+
+If you use this package, please cite the archived release:
+
+> Hukkamlı B. CancerSignComp. Version v0.2.1 [software]. Zenodo; 2026.
+> https://doi.org/10.5281/zenodo.22709442
+
+All versions: https://doi.org/10.5281/zenodo.22681928
+
+## License
+
+MIT
