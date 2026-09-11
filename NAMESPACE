@@ -2,7 +2,6 @@
 
 S3method(plot,NormComparison)
 S3method(print,CancerSignature)
-S3method(print,ExternalValidation)
 S3method(print,NormComparison)
 S3method(print,ScoredSignature)
 S3method(print,SignatureComparison)

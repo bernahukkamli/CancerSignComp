@@ -1,15 +1,26 @@
+# R
 .Rproj.user
 .Rhistory
 .RData
-.httr-oauth
-.DS_Store
-.quarto
-PAAD_staging.csv
-TCGA_PAAD_KM_plots.pdf
-TCGA_PAAD_comparison.pdf
-df.rds
-results.rds
+.Ruserdata
+
+# Buyuk veri onbellekleri - yeniden uretilebilir
+*.rds
+geo_cache/
 GDCdata/
-inst/doc
-/doc/
-/Meta/
+*.soft.gz
+*_series_matrix.txt.gz
+GSE79668_51_tumors_sharedgenecounts.txt.gz
+
+# Kosum ciktilari (dev/ betiklerinden yeniden uretilir)
+results_*.RData
+kapsama_*.RData
+results_table_v*.RData
+
+# Calisma artiklari
+Untitled.R
+gecmis.txt
+
+# Isletim sistemi
+.DS_Store
+Thumbs.db

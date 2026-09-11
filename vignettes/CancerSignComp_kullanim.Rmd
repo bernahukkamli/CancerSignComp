@@ -1,0 +1,133 @@
+---
+title: "CancerSignComp ile Prognostik <U+0130>mza De<U+11FE>rlendirmesi"
+author: "Berna Hukkamli"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CancerSignComp ile Prognostik <U+0130>mza De<U+11FE>rlendirmesi}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
+```
+
+## Giri<U+015F>
+
+CancerSignComp, yay<U+0131>mlanm<U+0131><U+015F> kanser prognostik gen imzalar<U+0131>n<U+0131>n TNM/AJCC 
+klinik evrelemesiyle sistematik olarak kar<U+015F><U+0131>la<U+015F>t<U+0131>r<U+0131>lmas<U+0131> i<U+00E7>in geli<U+015F>tirilmi<U+015F> 
+bir R paketidir. Bu vignette, Fang et al. (2021) taraf<U+0131>ndan yay<U+0131>mlanm<U+0131><U+015F> 
+12-gen kolorektal kanser imzas<U+0131>n<U+0131> <U+00F6>rnek olarak kullanarak paketin temel 
+i<U+015F> ak<U+0131><U+015F><U+0131>n<U+0131> g<U+00F6>stermektedir.
+
+## Kurulum
+```{r install}
+# GitHub <U+00FC>zerinden kurulum
+devtools::install_github("bernahukkamli/CancerSignComp")
+library(CancerSignComp)
+```
+
+## Ad<U+0131>m 1: <U+0130>mzay<U+0131> Y<U+00FC>kle
+
+Yay<U+0131>mlanm<U+0131><U+015F> makaleden gen listesi ve LASSO katsay<U+0131>lar<U+0131>n<U+0131> al<U+0131>n.
+Fang et al. (2021) Table 2 den:
+```{r load_signature}
+# Gen listesi ve katsay<U+0131>lar <U+2014> Fang et al. 2021, Table 2
+fang2021_genes <- c("ADORA3", "CPA3", "CPM", "EDN3", "FCRL2", "MFNG",
+                    "NAT1", "PCSK5", "PPARGC1A", "PRRX2", "TNFRSF17")
+
+fang2021_coef <- c(ADORA3    =  0.44262,
+                   CPA3      = -0.35894,
+                   CPM       = -0.26349,
+                   EDN3      = -0.12557,
+                   FCRL2     =  1.38523,
+                   MFNG      =  0.35734,
+                   NAT1      = -0.42755,
+                   PCSK5     =  0.30206,
+                   PPARGC1A  = -0.34355,
+                   PRRX2     =  0.04376,
+                   TNFRSF17  = -0.21594)
+
+# <U+0130>mzay<U+0131> pakete y<U+00FC>kle
+sig_fang2021 <- load_signature(
+    genes       = fang2021_genes,
+    name        = "Fang2021_COAD_12gen",
+    cancer_type = "COAD"
+)
+print(sig_fang2021)
+```
+
+## Ad<U+0131>m 2: Hastalar<U+0131> Skorla
+```{r score}
+# expr_matrix: sat<U+0131>rlar = genler (gene symbol), s<U+00FC>tunlar = hastalar
+# Kullan<U+131C><U+0131> kendi ekspresyon matrisini buraya girer
+
+scored <- score_signature(
+    signature   = sig_fang2021,
+    expr_matrix = expr_matrix,       # <- kendi verileriniz
+    weights     = fang2021_coef,
+    cutoff      = "median"
+)
+print(scored)
+```
+
+## Ad<U+0131>m 3: TNM ile Kar<U+015F><U+0131>la<U+015F>t<U+0131>r (Ke<U+015F>if Kohortu)
+```{r compare}
+# surv_time: survival s<U+00FC>resi (ay cinsinden)
+# surv_event: 1 = <U+00F6>l<U+00FC>m, 0 = sans<U+00FC>r
+# stage: AJCC evresi (1/2/3/4)
+
+result <- compare_to_staging(
+    scored     = scored,
+    surv_time  = clinical_data$os_time,    # <- kendi klinik veriniz
+    surv_event = clinical_data$os_event,
+    stage      = clinical_data$stage_num
+)
+print(result)
+```
+
+## Ad<U+0131>m 4: D<U+0131><U+015F> Kohortda Do<U+011F>rula
+```{r validate}
+# validate_external() fonksiyonu d<U+0131><U+015F> kohort analizini standartla<U+015F>t<U+0131>r<U+0131>r
+
+val <- validate_external(
+    signature   = sig_fang2021,
+    expr_matrix = expr_external,           # <- d<U+0131><U+015F> kohort verisi
+    surv_time   = external_data$os_time,
+    surv_event  = external_data$os_event,
+    stage       = external_data$stage_num,
+    cohort_name = "GSE17536"
+)
+```
+
+## Sonu<U+00E7>lar<U+0131>n Yorumlanmas<U+0131>
+
+CancerSignComp <U+00FC><U+00E7> temel kar<U+015F><U+0131>la<U+015F>t<U+0131>rma kategorisi <U+00FC>retir:
+
+| Karar | Tan<U+0131>m |
+|---|---|
+| OUTPERFORMS | Delta C > 0 ve p < 0.05 |
+| SIMILARLY | Delta C k<U+00FC><U+00E7><U+00FC>k ve p > 0.05 |
+| UNDERPERFORMS | Delta C < 0 ve p < 0.05 |
+
+## Ger<U+00E7>ek Analiz <U+00D6>rne<U+011F>i: Fang2021
+
+Fang et al. (2021) 12-gen imzas<U+0131> CancerSignComp ile test edildi<U+011F>inde:
+
+- **TCGA-COAD** (n=426): C-index=0.644, TNM C-index=0.652, Delta C=-0.008
+  <U+2192> **SIMILARLY** <U+2014> imza TNM ile kar<U+015F><U+0131>la<U+015F>t<U+0131>r<U+0131>labilir performans g<U+00F6>steriyor
+  
+- **GSE17536** (n=177, d<U+0131><U+015F> kohort): C-index=0.551, TNM C-index=0.744, Delta C=-0.194
+  <U+2192> **UNDERPERFORMS** <U+2014> d<U+0131><U+015F> kohortda performans d<U+00FC><U+015F><U+00FC>yor
+
+Bu bulgu, TCGA <U+00FC>zerinde geli<U+015F>tirilen imzalar<U+0131>n ba<U+011F><U+0131>ms<U+0131>z kohortlarda 
+performans kayb<U+0131> ya<U+15FA>yabilece<U+011F>ini (circular validation problemi) 
+g<U+00F6>stermektedir.
+
+## Referans
+
+Fang Z, Xu S, Xie Y, Yan W. Identification of a prognostic gene signature 
+of colon cancer using integrated bioinformatics analysis. 
+World Journal of Surgical Oncology. 2021;19:13.
+DOI: 10.1186/s12957-020-02116-y
+

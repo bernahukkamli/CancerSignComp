@@ -1,0 +1,1 @@
+kaydet <- function(p, min_satir = 10) { x <- readClipboard(); if (length(x) < min_satir) stop("Panoda sadece ", length(x), " satir var - kopyalama tutmamis. Dosyaya dokunulmadi."); writeLines(x, p); cat(length(readLines(p)), "satir yazildi\n") }

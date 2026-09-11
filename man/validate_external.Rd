@@ -2,42 +2,33 @@
 % Please edit documentation in R/validate_external.R
 \name{validate_external}
 \alias{validate_external}
-\title{Validate a gene signature using an external GEO cohort}
+\title{Validate a signature in an external cohort}
 \usage{
 validate_external(
   signature,
-  geo_id,
-  surv_time_col,
-  surv_event_col,
-  stage_col = NULL,
-  gene_col = "Gene Symbol",
-  event_value = "deceased",
-  log2_transform = TRUE,
-  cache_dir = tempdir()
+  expr_matrix,
+  surv_time,
+  surv_event,
+  stage = NULL,
+  cohort_name = "External"
 )
 }
 \arguments{
 \item{signature}{A CancerSignature object from load_signature()}
 
-\item{geo_id}{Character. GEO accession number (e.g., 'GSE68465')}
+\item{expr_matrix}{A numeric matrix: rows = genes, columns = patients}
 
-\item{surv_time_col}{Column name in pData for survival time}
+\item{surv_time}{Numeric vector of survival times}
 
-\item{surv_event_col}{Column name in pData for survival event}
+\item{surv_event}{Numeric vector of survival events (1=event, 0=censored)}
 
-\item{stage_col}{Column name in pData for TNM stage (or NULL)}
+\item{stage}{Optional numeric vector of AJCC/TNM stage}
 
-\item{gene_col}{Column name in fData for gene symbols}
-
-\item{event_value}{Value indicating event (default: 'deceased')}
-
-\item{log2_transform}{Apply log2(x+1)? Default: TRUE}
-
-\item{cache_dir}{Directory to cache GEO data}
+\item{cohort_name}{Character string identifying the external cohort (e.g. "GSE17536")}
 }
 \value{
-ExternalValidation object
+A list of class ExternalValidation with results
 }
 \description{
-Validate a gene signature using an external GEO cohort
+Validate a signature in an external cohort
 }
