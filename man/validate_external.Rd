@@ -10,7 +10,9 @@ validate_external(
   surv_time,
   surv_event,
   stage = NULL,
-  cohort_name = "External"
+  cohort_name = "External",
+  method = "weighted_sum",
+  ...
 )
 }
 \arguments{
@@ -25,6 +27,12 @@ validate_external(
 \item{stage}{Optional numeric vector of AJCC/TNM stage}
 
 \item{cohort_name}{Character string identifying the external cohort (e.g. "GSE17536")}
+
+\item{method}{Scoring method passed to \code{score_signature()}
+(default \code{"weighted_sum"}, i.e. the published Cox linear predictor).}
+
+\item{...}{Further arguments passed to \code{compare_to_staging()}
+(e.g. \code{n_boot}, \code{n_boot_incremental}).}
 }
 \value{
 A list of class ExternalValidation with results

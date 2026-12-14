@@ -9,7 +9,10 @@ compare_to_staging(
   surv_time,
   surv_event,
   stage,
-  stage_grouping = "auto"
+  stage_grouping = "auto",
+  n_boot = 0,
+  incremental = TRUE,
+  n_boot_incremental = 0
 )
 }
 \arguments{
@@ -19,20 +22,77 @@ compare_to_staging(
 
 \item{surv_event}{Numeric vector: 1 = event, 0 = censored}
 
-\item{stage}{Factor or character vector of clinical stages for each patient.
-Accepted formats: "I","II","III","IV" or "Stage I","Stage II", etc.
-Numeric values 1-4 are also accepted.}
+\item{stage}{Clinical stage per patient. Accepted formats: "I"-"IV",
+"Stage I", "Stage IIA", etc., or numeric 1-4.}
 
-\item{stage_grouping}{How to group stages for survival analysis:
-\code{"auto"} (default): I+II = Early, III+IV = Late
-\code{"each"}: treat each stage separately}
+\item{stage_grouping}{Grouping used for the stage \emph{log-rank test}
+only: \code{"auto"} (default) = I+II vs III+IV; \code{"each"} = I, II,
+III, IV. The stage C-index always uses the ordinal four-category stage.
+The early-versus-late C-index is also returned for reference.}
+
+\item{n_boot}{Number of paired bootstrap resamples for Delta C
+(0 = analytic only; default 0).}
+
+\item{incremental}{Logical: fit the stage vs stage + signature models
+(default TRUE).}
+
+\item{n_boot_incremental}{Number of bootstrap resamples for the
+optimism correction of the incremental Delta C (0 = none; default 0).}
 }
 \value{
 A list of class \code{StagingComparison}
 }
 \description{
-Compare a gene signature against clinical staging (TNM/AJCC)
+Answers two separate questions in the same patients:
+\enumerate{
+\item \strong{Difference in discrimination} (head-to-head): is the
+signature alone more or less discriminative than stage alone?
+\eqn{\Delta C = C_{sig} - C_{stage}}.
+\item \strong{Incremental value}: does adding the signature to a
+stage-only Cox model improve discrimination?
+\eqn{\Delta C_{inc} = C_{stage+sig} - C_{stage}}, with a
+likelihood-ratio test.
 }
+}
+\section{Analysis set}{
+
+Both C-indices (and both models) are computed on the same patients:
+those with a non-missing risk score, survival time > 0, event status,
+and a recognised stage (I-IV). Patients failing any of these are
+excluded from every quantity reported.
+}
+
+\section{Direction}{
+
+Directions are fixed a priori: a higher signature risk score and a
+higher stage both denote higher risk. C-indices are \emph{not} flipped
+to \code{max(C, 1 - C)}; a value below 0.5 means the predictor ranks
+patients in the opposite direction to that expected.
+}
+
+\section{Uncertainty of Delta C}{
+
+Harrell's C for each predictor and their 2 x 2 covariance matrix are
+obtained jointly from \code{survival::concordance()} (infinitesimal
+jackknife variance). The paired standard error is
+\deqn{SE(\Delta C) = \sqrt{Var(C_{sig}) + Var(C_{stage}) - 2\,Cov(C_{sig}, C_{stage})}}
+and a Wald z-test (\eqn{H_0: \Delta C = 0}) and 95\\% CI
+(\eqn{\Delta C \pm 1.96\,SE}) are reported. Optionally, a patient-level
+paired bootstrap (\code{n_boot > 0}) resamples patients and recomputes
+both C-indices on each resample, giving a percentile 95\\% CI.
+}
+
+\section{Incremental value}{
+
+Stage enters both Cox models as a categorical factor. The apparent
+\eqn{\Delta C_{inc}} is reported with a paired CI (as above) and the
+likelihood-ratio test of the signature term. Because the signature
+coefficient is estimated in the same data, the apparent gain is
+optimistic; with \code{n_boot_incremental > 0} an optimism-corrected
+\eqn{\Delta C_{inc}} is computed by Harrell's bootstrap
+(both models refitted on each resample and evaluated on the original data).
+}
+
 \examples{
 set.seed(42)
 mat <- matrix(rnorm(500), nrow = 5,

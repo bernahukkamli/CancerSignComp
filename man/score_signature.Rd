@@ -26,7 +26,9 @@ Only used when \code{method = "weighted_mean"}.}
 \code{"median"} (default), \code{"mean"}, or a numeric value (0-1 quantile).}
 
 \item{method}{Scoring method:
-\code{"weighted_mean"} (default): weighted mean of gene expression.
+\code{"weighted_mean"} (default): \eqn{\sum w_i x_i / \sum |w_i|}
+(sign-preserving weighted mean).
+\code{"weighted_sum"}: \eqn{\sum w_i x_i} (published Cox linear predictor).
 \code{"gsva"}: GSVA enrichment score (requires GSVA package).
 \code{"ssgsea"}: single-sample GSEA score (requires GSVA package).}
 

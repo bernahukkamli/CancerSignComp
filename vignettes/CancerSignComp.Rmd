@@ -26,11 +26,12 @@ staging — are rarely performed in a standardized way. **CancerSignComp** fills
 this gap by providing a unified framework for:
 
 - Computing patient-level risk scores from gene expression matrices using
-  weighted mean, GSVA, or ssGSEA methods
+  weighted sum, weighted mean, GSVA, or ssGSEA methods
 - Benchmarking multiple signatures against each other via concordance index
   (C-index) and log-rank test
-- Comparing signatures to TNM/AJCC clinical staging using Net Reclassification
-  Improvement (NRI) and Integrated Discrimination Improvement (IDI)
+- Comparing signatures to TNM/AJCC clinical staging in the same patients:
+  the difference in discrimination (paired delta-C with 95% CI) and the
+  incremental value of the signature over stage (nested Cox models)
 - Visualizing results with Kaplan-Meier curves, C-index bar plots, and subgroup
   forest plots
 
@@ -133,9 +134,11 @@ print(p_forest)
 
 ## Comparison to Clinical Staging
 
-When TNM/AJCC stage information is available, `compare_to_staging()` tests
-whether a signature provides prognostic value beyond clinical staging alone,
-using NRI and IDI.
+When TNM/AJCC stage information is available, `compare_to_staging()` reports,
+in the same patients, (i) the difference in discrimination between the
+signature and stage (paired delta-C with 95% CI) and (ii) the incremental
+value of adding the signature to a stage-only Cox model (likelihood-ratio
+test; optional optimism correction via `n_boot_incremental`).
 
 ```{r staging}
 # Simulate TNM stage (I–IV)

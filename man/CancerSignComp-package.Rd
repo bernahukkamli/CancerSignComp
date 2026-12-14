@@ -6,7 +6,7 @@
 \alias{CancerSignComp-package}
 \title{CancerSignComp: Benchmarking Cancer Prognostic Gene Signatures Against Each Other and Clinical Staging}
 \description{
-Provides a standardized framework for evaluating and comparing cancer prognostic gene signatures. Computes risk scores using weighted mean, GSVA, or ssGSEA methods; benchmarks multiple signatures against each other via concordance index (C-index); and compares signatures to TNM/AJCC clinical staging using Net Reclassification Improvement (NRI) and Integrated Discrimination Improvement (IDI). Includes Kaplan-Meier, C-index bar plot, and subgroup forest plot visualizations, as well as CSV and Excel export utilities.
+Provides a standardized framework for evaluating and comparing cancer prognostic gene signatures. Computes risk scores using weighted sum, weighted mean, GSVA, or ssGSEA methods; benchmarks multiple signatures against each other via concordance index (C-index); and compares signatures to TNM/AJCC clinical staging in the same patients, reporting both the difference in discrimination (signature alone versus stage alone, paired Delta C with 95% confidence interval) and the incremental value of the signature over stage (nested Cox models, likelihood-ratio test, optimism-corrected Delta C). Includes Kaplan-Meier, C-index bar plot, and subgroup forest plot visualizations, as well as CSV and Excel export utilities.
 }
 \seealso{
 Useful links:
