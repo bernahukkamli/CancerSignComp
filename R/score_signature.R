@@ -8,7 +8,9 @@
 #' @param cutoff Method to split patients into risk groups:
 #'   \code{"median"} (default), \code{"mean"}, or a numeric value (0-1 quantile).
 #' @param method Scoring method:
-#'   \code{"weighted_mean"} (default): weighted mean of gene expression.
+#'   \code{"weighted_mean"} (default): \eqn{\sum w_i x_i / \sum |w_i|}
+#'     (sign-preserving weighted mean).
+#'   \code{"weighted_sum"}: \eqn{\sum w_i x_i} (published Cox linear predictor).
 #'   \code{"gsva"}: GSVA enrichment score (requires GSVA package).
 #'   \code{"ssgsea"}: single-sample GSEA score (requires GSVA package).
 #' @param norm_method Normalization method to apply before scoring:
@@ -153,9 +155,11 @@ score_signature <- function(signature,
       }
     }
     sub_matrix <- expr_matrix[genes_found, , drop = FALSE]
-    apply(sub_matrix, 2, function(patient_expr) {
-      weighted.mean(patient_expr, w = w)
-    })
+    # Agirlikli ortalama: payda sum(|w|). weighted.mean() payda olarak sum(w)
+    # kullanir; negatif agirliklarin toplami negatifse skorun yonu tersine
+    # doner. sum(|w|) yonu korur, tum agirliklar pozitifse sonuc ayni kalir.
+    w <- w[rownames(sub_matrix)]
+    colSums(sub_matrix * w) / sum(abs(w))
 
 
   } else if (method == "weighted_sum") {
