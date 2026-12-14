@@ -1,15 +1,17 @@
 Package: CancerSignComp
 Title: Benchmarking Cancer Prognostic Gene Signatures Against Each Other and Clinical Staging
-Version: 0.1.0
+Version: 0.3.0
 Authors@R: 
     person("Berna", "Hukkamli", , "berna.hukkamli@sinop.edu.tr", role = c("aut", "cre"),
            comment = c(ORCID = ""))
 Description: Provides a standardized framework for evaluating and comparing cancer
-    prognostic gene signatures. Computes risk scores using weighted mean, GSVA, or
+    prognostic gene signatures. Computes risk scores using weighted sum, weighted mean, GSVA, or
     ssGSEA methods; benchmarks multiple signatures against each other via concordance
-    index (C-index); and compares signatures to TNM/AJCC clinical staging using
-    Net Reclassification Improvement (NRI) and Integrated Discrimination Improvement
-    (IDI). Includes Kaplan-Meier, C-index bar plot, and subgroup forest plot
+    index (C-index); and compares signatures to TNM/AJCC clinical staging in the same
+    patients, reporting both the difference in discrimination (signature alone
+    versus stage alone, paired Delta C with 95% confidence interval) and the
+    incremental value of the signature over stage (nested Cox models,
+    likelihood-ratio test, optimism-corrected Delta C). Includes Kaplan-Meier, C-index bar plot, and subgroup forest plot
     visualizations, as well as CSV and Excel export utilities.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -18,7 +20,6 @@ RoxygenNote: 7.3.3
 Imports: 
     ggplot2,
     GSVA,
-    nricens,
     openxlsx,
     rlang,
     stats,

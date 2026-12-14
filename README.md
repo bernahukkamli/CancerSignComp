@@ -10,11 +10,21 @@ standard they are intended to improve upon. Existing tools provide concordance
 estimation, enrichment-based scoring, or signature-quality diagnostics, but none
 implements clinical staging as an explicit comparator.
 
-CancerSignComp scores a published signature in a patient cohort, computes
-Harrell's concordance index for both the signature and TNM staging in that same
-cohort, and reports the difference (delta-C) with Noether's z-test. Because the
-staging C-index is reported alongside every delta-C, the user can see whether the
-comparison is interpretable before interpreting it.
+CancerSignComp scores a published signature in a patient cohort and, in the
+same patients, answers two questions:
+
+1. **Difference in discrimination** - is the signature alone more or less
+   discriminative than stage alone? Harrell's C-index is computed for both, and
+   delta-C = C(signature) - C(stage) is reported with a paired standard error
+   (covariance from `survival::concordance()`), a 95% CI and, optionally, a
+   patient-level paired bootstrap CI.
+2. **Incremental value** - does adding the signature to a stage-only Cox model
+   improve discrimination? The gain in C-index is reported with a paired 95% CI,
+   a likelihood-ratio test, and an optimism-corrected estimate (Harrell's
+   bootstrap).
+
+Because the staging C-index is reported alongside every delta-C, the user can
+see whether the comparison is interpretable before interpreting it.
 
 ## Installation
 
@@ -23,7 +33,7 @@ comparison is interpretable before interpreting it.
 devtools::install_github("bernahukkamli/CancerSignComp")
 ```
 
-Dependencies: `survival`, `survcomp`, `GSVA`.
+Dependencies: `survival`, `GSVA`, `survminer`, `ggplot2`, `openxlsx`.
 
 ## Quick start
 
@@ -99,7 +109,11 @@ Two rules are applied identically across all three cancer types: a
 signature-cohort pair is reported only when at least 80% of the signature genes
 are present in the expression matrix, and duplicate samples from the same patient
 are removed from TCGA cohorts. All expression matrices are placed on a common
-log2 scale and all risk scores are dichotomised at the cohort median.
+log2 scale and all risk scores are dichotomised at the cohort median for Kaplan-Meier curves
+and log-rank tests (C-indices use the continuous score). C-indices use fixed
+directions (higher score / higher stage = higher risk) and are not reflected
+to max(C, 1 - C). The revision analyses are reproduced by `dev/revizyon_R2.R`;
+Figure 1 and the supplementary tables by `dev/fig1.R` and `dev/supplementary.R`.
 
 ## Data sources
 
@@ -114,8 +128,8 @@ download and prepare them.
 
 If you use this package, please cite the archived release:
 
-> Hukkamlı B. CancerSignComp. Version v0.2.1 [software]. Zenodo; 2026.
-> https://doi.org/10.5281/zenodo.22709442
+> Hukkamlı B. CancerSignComp. Version v0.3.0 [software]. Zenodo; 2026.
+> (version DOI listed on the Zenodo record below)
 
 All versions: https://doi.org/10.5281/zenodo.22681928
 
