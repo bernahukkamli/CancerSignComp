@@ -73,8 +73,9 @@ val <- validate_external(
 )
 ```
 
-`compare_to_staging()` returns the signature C-index, the staging C-index with
-its confidence interval and log-rank p-value, and delta-C. Reporting delta-C
+`compare_to_staging()` returns the signature and staging C-indices (with
+standard errors and log-rank p-values), the paired delta-C with its 95% CI, and
+the incremental-value statistics (stage vs stage + signature). Reporting delta-C
 without the staging C-index that generated it is not recommended: where the stage
 distribution is unbalanced, staging approaches C = 0.5 and delta-C becomes an
 artifact of the degraded comparator rather than a property of the signature.
@@ -85,7 +86,7 @@ artifact of the degraded comparator rather than a property of the signature.
 |---|---|
 | `load_signature()` | Define a signature: genes, coefficients, citation |
 | `score_signature()` | Patient-level risk scores, four scoring algorithms |
-| `compare_to_staging()` | C-index of signature vs TNM staging, delta-C, z-test |
+| `compare_to_staging()` | Signature vs TNM staging in the same patients: paired delta-C (95% CI) and incremental value |
 | `validate_external()` | Apply a signature to an independent cohort |
 
 ## Reproducing the published benchmark
@@ -98,7 +99,8 @@ cohort. All scripts are in `dev/`:
 source("dev/load_tcga_coad.R"); source("dev/load_GSE17536.R"); source("dev/run_coad.R")
 source("dev/load_tcga_paad.R"); source("dev/load_GSE62452.R"); source("dev/run_paad.R")
 source("dev/load_tcga_luad.R"); source("dev/load_GSE72094.R"); source("dev/run_luad.R")
-source("dev/fig1b.R"); source("dev/supplementary.R")
+source("dev/revizyon_R2.R")   # paired delta-C, bootstrap CIs, incremental value
+source("dev/fig1.R"); source("dev/supplementary.R")
 ```
 
 Signature definitions and published coefficients are in `R/03_signatures.R`.

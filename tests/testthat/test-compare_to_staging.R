@@ -37,19 +37,47 @@ test_that("compare_to_staging warns on unknown stages", {
   )
 })
 
-test_that("compare_to_staging c_index values are between 0.5 and 1", {
+test_that("compare_to_staging C-indices are in [0, 1] and not flipped", {
   result <- compare_to_staging(scored, surv_t, surv_e, stages)
-  expect_gte(result$sig_c_index,   0.5)
-  expect_lte(result$sig_c_index,   1.0)
-  expect_gte(result$stage_c_index, 0.5)
-  expect_lte(result$stage_c_index, 1.0)
+  for (v in c(result$sig_c_index, result$stage_c_index)) {
+    expect_gte(v, 0); expect_lte(v, 1)
+  }
+  # yon sabit: skoru ters cevirmek C'yi 1 - C yapar
+  neg <- scored; neg$risk_scores <- -scored$risk_scores
+  r2  <- compare_to_staging(neg, surv_t, surv_e, stages)
+  expect_equal(r2$sig_c_index, 1 - result$sig_c_index, tolerance = 1e-8)
+})
+
+test_that("both C-indices use the same patients", {
+  st <- stages; st[1:7] <- NA
+  t2 <- surv_t; t2[8:10] <- NA
+  result <- compare_to_staging(scored, t2, surv_e, st)
+  expect_equal(result$n_patients_staged, 90)
+  expect_equal(sum(result$stage_distribution), 90)
+})
+
+test_that("paired SE uses the covariance term", {
+  r <- compare_to_staging(scored, surv_t, surv_e, stages)
+  se_manual <- sqrt(r$sig_c_index_se^2 + r$stage_c_index_se^2 - 2 * r$c_index_cov)
+  expect_equal(r$c_index_diff_se, se_manual, tolerance = 1e-10)
+  expect_equal(r$c_index_diff_ci,
+               r$c_index_diff + c(-1.96, 1.96) * r$c_index_diff_se,
+               tolerance = 1e-10)
+})
+
+test_that("bootstrap and incremental outputs are returned", {
+  set.seed(1)
+  r <- compare_to_staging(scored, surv_t, surv_e, stages,
+                          n_boot = 50, n_boot_incremental = 20)
+  expect_equal(r$boot_n, 50)
+  expect_true(all(is.finite(r$boot_ci)))
+  expect_true(is.list(r$incremental))
+  expect_true(is.finite(r$incremental$lr_p))
+  expect_true(is.finite(r$incremental$delta_c_corrected))
 })
 
 test_that("compare_to_staging verdict is one of three options", {
   result <- compare_to_staging(scored, surv_t, surv_e, stages)
-  expect_true(result$verdict %in% c(
-    "Signature significantly OUTPERFORMS clinical staging",
-    "Signature significantly UNDERPERFORMS clinical staging",
-    "Signature performs SIMILARLY to clinical staging"
-  ))
+  expect_true(grepl("^(Signature is MORE|Signature is LESS|No significant difference)",
+                    result$verdict))
 })
